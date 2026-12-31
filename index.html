@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JonnyBahrain Guess Number</title>
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#ce1126;font-family:system-ui,sans-serif;text-align:center}
+main{background:#fff;color:#3a0d16;width:min(92vw,26rem);margin:1rem 0;padding:1.5rem;border-radius:1rem;box-sizing:border-box}
+input,button{box-sizing:border-box;width:100%;font:inherit;font-size:1.3rem;padding:.8rem;margin:.4rem 0;border:2px solid #ce1126;border-radius:.6rem;text-align:center}
+button{background:#ce1126;color:#fff;font-weight:700}
+p{font-size:1.15rem;white-space:pre-line}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+  <p>JonnyBahrain presents</p>
+  <h1>🎯 GUESS NUMBER</h1>
+  <p id="msg">Can you guess the secret number?
+Play for fun: 3 rounds, 5 tries each.
+🏆 A prize contest is coming soon! Play as a trial game now.</p>
+  <form id="form">
+    <input id="box" placeholder="Your name" aria-label="Your name" maxlength="20" autocomplete="off">
+    <button id="btn">▶ PLAY NOW</button>
+  </form>
+  <p id="score"></p>
+  <button id="again" type="button" onclick="replay()" hidden>Play again</button>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const KEY = "jb-fun";
+let memory = null, game = null;
+
+function read() {
+  try { return JSON.parse(localStorage.getItem(KEY)) || memory; } catch { return memory; }
+}
+function save() {
+  memory = game;
+  try { localStorage.setItem(KEY, JSON.stringify(game)); } catch {}
+}
+function newNumber() {
+  game.secret = 1 + Math.floor(Math.random() * 50);
+  game.tries = 0;
+}
+function show(text) {
+  $("msg").textContent = text;
+  $("score").textContent = game.name + " · Round " + game.round + " of 3 · Score: " + game.total;
+}
+function finish() {
+  show("Game over, " + game.name + "!\nYour score: " + game.total + " out of 15\nTime: " + game.seconds + " seconds\n\n🏆 Contest coming soon. Practise now!");
+  $("again").hidden = false;
+  $("form").hidden = true;
+}
+function playing(text) {
+  $("box").value = "";
+  $("box").placeholder = "1 to 50";
+  $("box").inputMode = "numeric";
+  $("btn").textContent = "Guess";
+  show(text);
+}
+
+$("form").onsubmit = e => {
+  e.preventDefault();
+  const value = $("box").value.trim();
+  if (!game) {
+    if (!/^[\p{L}\p{M} ]+$/u.test(value)) { $("msg").textContent = "Enter your name using letters only."; return; }
+    game = { name: value, round: 1, total: 0, start: Date.now(), done: false };
+    newNumber();
+    save();
+    playing("Guess a number from 1 to 50.");
+    return;
+  }
+  const g = Number(value);
+  $("box").value = "";
+  if (!Number.isInteger(g) || g < 1 || g > 50) { show("Allowed only whole numbers from 1 to 50."); return; }
+  game.tries++;
+  if (g !== game.secret && game.tries < 5) {
+    let text = "Previous guess " + g + ", " + (g < game.secret ? "Too low! " : "Too high! ") + (5 - game.tries) + " tries left.";
+    if (game.tries === 4) {
+      const min = Math.max(1, game.secret - 5), max = Math.min(45, game.secret);
+      const low = min + Math.floor(Math.random() * (max - min + 1));
+      text += "\nHint: the number is between " + low + " and " + (low + 5) + ".";
+    }
+    show(text);
+    save();
+    return;
+  }
+  const points = g === game.secret ? 6 - game.tries : 0;
+  const result = (points ? "Correct! " : "It was " + game.secret + ". ") + "You get " + points + " points.";
+  game.total += points;
+  if (game.round === 3) {
+    game.done = true;
+    game.seconds = Math.round((Date.now() - game.start) / 1000);
+    save();
+    finish();
+    return;
+  }
+  game.round++;
+  newNumber();
+  save();
+  show(result + "\nNow Round " + game.round + ": guess again.");
+};
+
+function replay() {
+  memory = null;
+  try { localStorage.removeItem(KEY); } catch {}
+  location.reload();
+}
+
+// Continue an unfinished game or show the last result
+game = read();
+if (game) {
+  if (game.done) finish();
+  else playing("Welcome back. Continue your game.");
+}
+</script>
+</body>
+</html>
