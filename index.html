@@ -118,6 +118,17 @@ if (game) {
   if (game.done) finish();
   else playing("Welcome back. Continue your game.");
 }
+const copy = document.createElement("button");
+copy.type = "button";
+copy.textContent = "📋 Copy my score";
+copy.onclick = () => {
+  const text = "I scored " + game.total + " out of 15 in " + game.seconds + " seconds! Can you beat me? 🎯";
+  navigator.clipboard.writeText(text)
+    .then(() => { copy.textContent = "Copied! Paste it in the comments"; })
+    .catch(() => { prompt("Copy your score:", text); });
+};
+document.querySelector("main").appendChild(copy);
+setInterval(() => { copy.hidden = !(game && game.done); }, 500);
 </script>
 </body>
 </html>
