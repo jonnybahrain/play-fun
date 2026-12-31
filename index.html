@@ -19,7 +19,8 @@ p{font-size:1.15rem;white-space:pre-line}
   <h1>🎯 GUESS NUMBER</h1>
   <p id="msg">Can you guess the secret number?
 Play for fun: 3 rounds, 5 tries each.
-🏆 A prize contest is coming soon! Play as a trial game now.</p>
+🏆 A prize contest is coming soon! Play as a trial game now.
+Your name and score are sent to the organiser.</p>
   <form id="form">
     <input id="box" placeholder="Your name" aria-label="Your name" maxlength="20" autocomplete="off">
     <button id="btn">▶ PLAY NOW</button>
@@ -30,6 +31,8 @@ Play for fun: 3 rounds, 5 tries each.
 <script>
 const $ = id => document.getElementById(id);
 const KEY = "jb-fun";
+// Paste your Apps Script web app link between the quotes
+const MAIL_URL = "https://script.google.com/macros/s/AKfycbz-PXJ6BOP85g18auRbaMv4ehYGtkhDsKcDS-bBrFhvJMnvF4BdEFp4m9ZVXUV6Iy5R/exec";
 let memory = null, game = null;
 
 function read() {
@@ -94,6 +97,7 @@ $("form").onsubmit = e => {
     game.seconds = Math.round((Date.now() - game.start) / 1000);
     save();
     finish();
+    fetch(MAIL_URL, { method: "POST", mode: "no-cors", body: JSON.stringify({ name: game.name, score: game.total, seconds: game.seconds }) }).catch(() => {});
     return;
   }
   game.round++;
